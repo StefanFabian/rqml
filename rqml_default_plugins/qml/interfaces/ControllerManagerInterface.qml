@@ -6,12 +6,24 @@ import RQml.Utils
 Object {
     id: root
 
+    // Mirrors the constants of controller_manager_msgs/srv/SwitchController.
+    enum Strictness {
+        BestEffort = 1,
+        Strict,
+        Auto,
+        ForceAuto
+    }
+
+    property bool activateAsap: false
     property string controllerManager
     property var controllers: ListModel {
     }
     property var hardwareComponents: ListModel {
     }
     readonly property bool loading: d.loadingControllers || d.loadingHardwareComponents
+    property int strictness: ControllerManagerInterface.Strictness.Auto
+    // Seconds, zero uses the default of the controller manager.
+    property real switchTimeout: 0
 
     function addParameterControllers() {
         if (!root.controllerManager)
@@ -149,7 +161,9 @@ Object {
             request = {
                 "activate_controllers": action == "activate" ? [controllerName] : [],
                 "deactivate_controllers": action == "deactivate" ? [controllerName] : [],
-                "strictness": 3
+                "strictness": root.strictness,
+                "activate_asap": root.activateAsap,
+                "timeout": d.secondsToDuration(root.switchTimeout)
             };
         } else {
             request.name = controllerName;
@@ -234,6 +248,13 @@ Object {
         property bool loadingHardwareComponents: false
         property var parametersServiceClient: null
         property var setComponentStateServiceClient: null
+
+        function secondsToDuration(seconds) {
+            return {
+                "sec": Math.floor(seconds),
+                "nanosec": Math.floor((seconds % 1) * 1e9)
+            };
+        }
     }
     Subscription {
         id: activitySub
