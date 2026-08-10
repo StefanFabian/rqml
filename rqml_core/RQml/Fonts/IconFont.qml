@@ -53,6 +53,7 @@ FontLoader {
     readonly property string iconSettings: "\uf013"
     readonly property string iconStar: "\uf005"
     readonly property string iconStop: "\uf04d"
+    readonly property string iconSuccess: "\uf058"
     readonly property string iconTrash: "\uf1f8"
     readonly property string iconWarning: "\uf071"
     readonly property string iconWindowMaximize: "\uf2d0"
