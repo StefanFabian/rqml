@@ -296,14 +296,43 @@ Rectangle {
         objectName: "cmSettingsDialog"
         settings: context
     }
+    ToastManager {
+        id: toastManager
+
+        objectName: "cmToastManager"
+        z: 100
+    }
     QtObject {
         id: d
 
+        readonly property var actionPastTense: ({
+                "activate": qsTr("Activated"),
+                "configure": qsTr("Configured"),
+                "deactivate": qsTr("Deactivated"),
+                "load": qsTr("Loaded"),
+                "unload": qsTr("Unloaded")
+            })
         property var controllerManager: ControllerManagerInterface {
             activateAsap: context.activate_asap ?? false
             controllerManager: context.controller_manager_namespace || ""
             strictness: context.switch_strictness ?? ControllerManagerInterface.Strictness.Auto
             switchTimeout: context.switch_timeout ?? 0
+
+            onControllerTransitionFailed: (name, action, message) => {
+                const text = qsTr("Failed to %1 %2").arg(action).arg(name);
+                toastManager.show(message ? text + ": " + message : text, "error");
+            }
+            onControllerTransitionSucceeded: (name, action, message) => {
+                const text = qsTr("%1 %2").arg(d.actionPastTense[action]).arg(name);
+                toastManager.show(message ? text + ": " + message : text, "success");
+            }
+            onHardwareTransitionFailed: (name, targetLabel, currentLabel, currentId) => {
+                const state = currentLabel ? qsTr("%1 (%2)").arg(currentLabel).arg(currentId) : qsTr("in state %1").arg(currentId);
+                toastManager.show(qsTr("Failed to set %1 to %2, it is now %3").arg(name).arg(targetLabel).arg(state), "error");
+            }
+            onHardwareTransitionSucceeded: (name, targetLabel) => {
+                toastManager.show(qsTr("%1 is now %2").arg(name).arg(targetLabel), "success");
+            }
         }
         property var controllerManagers: []
         property var trajectoryClient: null
