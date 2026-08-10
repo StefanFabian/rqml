@@ -17,7 +17,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
-import QtQuick.Layouts
 import RQml.Fonts
 
 Item {
@@ -29,6 +28,11 @@ Item {
 
     function createToastId() {
         return Math.random().toString(36).substring(7);
+    }
+    function getToast(index) {
+        if (index < 0 || index >= toastModel.count)
+            return null;
+        return toastModel.get(index);
     }
     function getToastById(id) {
         for (let i = 0; i < toastModel.count; i++) {
@@ -119,13 +123,15 @@ Item {
         delegate: Rectangle {
             id: toastItemDelegate
 
+            readonly property int contentMargin: 12
             required property string level
             required property string message
             required property string toastId
 
             clip: true
             color: root.getToastColor(toastItemDelegate.level)
-            height: toastLayout.implicitHeight + progressBar.height + 24
+            // Anchors, since a RowLayout sizes the label after the list view has measured the delegate.
+            height: Math.max(messageLabel.contentHeight, levelIcon.implicitHeight, closeButton.implicitHeight) + progressBar.height + 2 * toastItemDelegate.contentMargin
             radius: 8
             width: toastListView.width
 
@@ -133,40 +139,45 @@ Item {
                 id: toastHover
 
             }
-            RowLayout {
-                id: toastLayout
+            Text {
+                id: levelIcon
 
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 12
+                anchors.left: parent.left
+                anchors.leftMargin: toastItemDelegate.contentMargin
+                anchors.verticalCenter: messageLabel.verticalCenter
+                color: "white"
+                font.family: IconFont.name
+                font.pixelSize: 20
+                text: root.getToastIcon(toastItemDelegate.level)
+            }
+            IconButton {
+                id: closeButton
 
-                Text {
-                    Layout.alignment: Qt.AlignVCenter
-                    color: "white"
-                    font.family: IconFont.name
-                    font.pixelSize: 20
-                    text: root.getToastIcon(toastItemDelegate.level)
-                }
-                Label {
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    color: "white"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    text: toastItemDelegate.message
-                    verticalAlignment: Text.AlignVCenter
-                    wrapMode: Text.Wrap
-                }
-                IconButton {
-                    id: closeButton
+                anchors.right: parent.right
+                anchors.rightMargin: toastItemDelegate.contentMargin
+                anchors.verticalCenter: messageLabel.verticalCenter
+                flat: true
+                radius: width / 2
+                text: IconFont.iconClose
 
-                    Layout.alignment: Qt.AlignVCenter
-                    flat: true
-                    radius: width / 2
-                    text: IconFont.iconClose
+                onClicked: root.removeToastById(toastItemDelegate.toastId)
+            }
+            Label {
+                id: messageLabel
 
-                    onClicked: root.removeToastById(toastItemDelegate.toastId)
-                }
+                anchors.left: levelIcon.right
+                anchors.leftMargin: toastItemDelegate.contentMargin
+                anchors.right: closeButton.left
+                anchors.rightMargin: toastItemDelegate.contentMargin
+                // Centered in the area above the progress bar.
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -progressBar.height / 2
+                color: "white"
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                objectName: "toastMessage"
+                text: toastItemDelegate.message
+                wrapMode: Text.Wrap
             }
             Rectangle {
                 id: progressBar
