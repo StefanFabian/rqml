@@ -12,6 +12,7 @@ endif ()
 
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
+find_package(kddockwidgets_qt6_vendor REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(qml6_ros2_plugin REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
@@ -20,41 +21,6 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
 qt6_add_resources(
   QML_RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/qml.qrc) # Use absolute path
 set(CMAKE_AUTOMOC ON)
-
-set(KDDockWidgets_SOURCE_DIR
-  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/KDDockWidgets)
-if (NOT EXISTS ${KDDockWidgets_SOURCE_DIR}/CMakeLists.txt)
-  message(
-    FATAL_ERROR
-    "Vendored KDDockWidgets sources not found in ${KDDockWidgets_SOURCE_DIR}")
-endif ()
-
-set(KDDockWidgets_QT6
-  ON
-  CACHE BOOL "Use Qt6 for KDDockWidgets")
-set(KDDockWidgets_FRONTENDS
-  "qtquick"
-  CACHE STRING "Frontends to build for KDDockWidgets")
-set(KDDockWidgets_EXAMPLES
-  OFF
-  CACHE BOOL "Build KDDockWidgets examples")
-set(KDDockWidgets_TESTS
-  OFF
-  CACHE BOOL "Build KDDockWidgets tests")
-set(KDDockWidgets_DOCS
-  OFF
-  CACHE BOOL "Build KDDockWidgets docs")
-set(KDDockWidgets_PYTHON_BINDINGS
-  OFF
-  CACHE BOOL "Build KDDockWidgets Python bindings")
-set(KDDockWidgets_DEVELOPER_MODE
-  OFF
-  CACHE BOOL "Enable KDDockWidgets developer mode")
-# spdlog registry created early by KDDW outlives the dlopened rcl_logging_spdlog
-# -> segfault on exit.
-set(KDDockWidgets_NO_SPDLOG ON)
-
-add_subdirectory(${KDDockWidgets_SOURCE_DIR} third_party/KDDockWidgets)
 
 set(HEADERS src/rqml_plugin.h)
 

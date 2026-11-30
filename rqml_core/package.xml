@@ -13,10 +13,9 @@
   <build_depend>nlohmann-json-dev</build_depend>
   <build_depend>opengl</build_depend>
   <build_depend>qt6-base-dev</build_depend>
-  <build_depend>qt6-base-private-dev</build_depend>
   <build_depend>qt6-declarative-dev</build_depend>
-  <build_depend>qt6-declarative-private-dev</build_depend>
   <depend>ament_index_cpp</depend>
+  <depend>kddockwidgets_qt6_vendor</depend>
   <depend>libqt6-core</depend>
   <depend>libqt6-qml</depend>
   <depend>libqt6-quick</depend>
