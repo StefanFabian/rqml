@@ -20,14 +20,17 @@ import Ros2
 
 Item {
     id: root
+
     height: 200
     width: 400
 
     Utils {
         id: helpers
+
     }
     Loader {
         id: editorLoader
+
         width: parent.width
     }
     TestCase {
@@ -37,13 +40,13 @@ Item {
         function loadEditor(paramType, value) {
             editorLoader.source = "";
             editorLoader.setSource("../qml/elements/ParameterEditor/NumericParameterEditor.qml", {
-                    "modelData": {
-                        "nodeName": "/unknown_node",
-                        "paramName": "p",
-                        "paramType": paramType,
-                        "value": value
-                    }
-                });
+                "modelData": {
+                    "nodeName": "/unknown_node",
+                    "paramName": "p",
+                    "paramType": paramType,
+                    "value": value
+                }
+            });
             tryCompare(editorLoader, "status", Loader.Ready);
             return editorLoader.item;
         }
@@ -64,15 +67,18 @@ Item {
             compare(field.value, 7, "field should show externally updated parameter value");
         }
         function test_fieldFollowsExternalUpdateAfterEdit_data() {
-            return [{
+            return [
+                {
                     "tag": "integer",
                     "paramType": 2,
                     "field": "intField_p"
-                }, {
+                },
+                {
                     "tag": "double",
                     "paramType": 3,
                     "field": "doubleField_p"
-                }];
+                }
+            ];
         }
 
         name: "NumericParameterEditorTest"
