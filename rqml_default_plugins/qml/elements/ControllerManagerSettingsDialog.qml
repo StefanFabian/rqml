@@ -29,28 +29,23 @@ Dialog {
 
         readonly property bool activateAsap: root.settings?.activate_asap ?? false
         readonly property int strictness: root.settings?.switch_strictness ?? ControllerManagerInterface.Strictness.Auto
-        readonly property var strictnessOptions: [
-            {
+        readonly property var strictnessOptions: [{
                 "label": "BEST_EFFORT",
                 "value": ControllerManagerInterface.Strictness.BestEffort,
                 "description": qsTr("Skips transitions that are not necessary and never aborts on failure.")
-            },
-            {
+            }, {
                 "label": "STRICT",
                 "value": ControllerManagerInterface.Strictness.Strict,
                 "description": qsTr("Aborts the entire switch and reports an error if anything goes wrong.")
-            },
-            {
+            }, {
                 "label": "AUTO",
                 "value": ControllerManagerInterface.Strictness.Auto,
                 "description": qsTr("Resolves the controller chain automatically so that all dependent controllers activate within the same update iteration. Once resolved, the switch is strict: it fails and reports an error if it cannot be performed.")
-            },
-            {
+            }, {
                 "label": "FORCE_AUTO",
                 "value": ControllerManagerInterface.Strictness.ForceAuto,
                 "description": qsTr("Like AUTO, but also deactivates any running controller that blocks the requested activation by claiming a conflicting interface.")
-            }
-        ]
+            }]
         readonly property real switchTimeout: root.settings?.switch_timeout ?? 0
 
         function indexOfStrictness(value) {
@@ -67,7 +62,6 @@ Dialog {
         }
         ComboBox {
             id: strictnessComboBox
-
             Layout.fillWidth: true
             currentIndex: d.indexOfStrictness(d.strictness)
             model: d.strictnessOptions
@@ -75,7 +69,7 @@ Dialog {
             textRole: "label"
             valueRole: "value"
 
-            // The initial binding must not persist, the plugin writes the defaults.
+            // Only user changes persist, so unset keys keep following the defaults.
             onCurrentValueChanged: {
                 if (!root.visible || !root.settings || currentValue === undefined || currentValue === root.settings.switch_strictness)
                     return;
@@ -107,7 +101,6 @@ Dialog {
         }
         CheckBox {
             id: activateAsapCheckBox
-
             Layout.fillWidth: true
             Layout.topMargin: 8
             checked: d.activateAsap
@@ -131,7 +124,6 @@ Dialog {
         }
         DecimalSpinBox {
             id: timeoutSpinBox
-
             decimals: 1
             from: 0
             objectName: "cmSettingsTimeoutSpinBox"

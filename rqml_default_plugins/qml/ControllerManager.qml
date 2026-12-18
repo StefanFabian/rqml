@@ -9,7 +9,6 @@ import "interfaces"
 
 Rectangle {
     id: root
-
     enum State {
         Unknown,
         Unconfigured,
@@ -29,12 +28,6 @@ Rectangle {
     Component.onCompleted: {
         if (context.enabled === undefined)
             context.enabled = true;
-        if (context.switch_strictness === undefined)
-            context.switch_strictness = ControllerManagerInterface.Strictness.Auto;
-        if (context.activate_asap === undefined)
-            context.activate_asap = false;
-        if (context.switch_timeout === undefined)
-            context.switch_timeout = 0;
         d.refresh();
     }
 
@@ -48,7 +41,6 @@ Rectangle {
         }
         ComboBox {
             id: controllerManagerComboBox
-
             Layout.fillWidth: true
             model: d.controllerManagers
             objectName: "cmComboBox"
@@ -77,7 +69,6 @@ Rectangle {
         }
         LoadingListView {
             id: controllerListView
-
             Layout.columnSpan: 4
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -108,7 +99,6 @@ Rectangle {
 
                 Menu {
                     id: contextMenu
-
                     objectName: "cmControllerContextMenu"
                     width: {
                         let result = 0;
@@ -178,7 +168,6 @@ Rectangle {
         }
         LoadingListView {
             id: hardwareComponentsListView
-
             Layout.columnSpan: 4
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -210,7 +199,6 @@ Rectangle {
 
                 Menu {
                     id: contextMenu
-
                     objectName: "cmHardwareContextMenu"
                     width: {
                         let result = 0;
@@ -282,23 +270,19 @@ Rectangle {
     }
     ControllerInfoDialog {
         id: controllerInfoDialog
-
         objectName: "cmControllerInfoDialog"
     }
     HardwareComponentInfoDialog {
         id: hardwareComponentInfoDialog
-
         objectName: "cmHardwareComponentInfoDialog"
     }
     ControllerManagerSettingsDialog {
         id: settingsDialog
-
         objectName: "cmSettingsDialog"
         settings: context
     }
     ToastManager {
         id: toastManager
-
         objectName: "cmToastManager"
         z: 100
     }
@@ -339,103 +323,81 @@ Rectangle {
 
         function getTransitionsForControllerState(state) {
             const transitions = {
-                "active": [
-                    {
+                "active": [{
                         "name": "Deactivate (inactive)",
                         "actions": ["deactivate"]
-                    },
-                    {
+                    }, {
                         "name": "Deactivate and Unload (unloaded)",
                         "actions": ["deactivate", "unload"]
-                    }
-                ],
-                "inactive": [
-                    {
+                    }],
+                "inactive": [{
                         "name": "Activate (active)",
                         "actions": ["activate"]
-                    },
-                    {
+                    }, {
                         "name": "Unload and Load (unconfigured)",
                         "actions": ["unload", "load"]
-                    },
-                    {
+                    }, {
                         "name": "Unload (unloaded)",
                         "actions": ["unload"]
-                    }
-                ],
-                "unconfigured": [
-                    {
+                    }],
+                "unconfigured": [{
                         "name": "Configure and Activate (active)",
                         "actions": ["configure", "activate"]
-                    },
-                    {
+                    }, {
                         "name": "Configure (inactive)",
                         "actions": ["configure"]
-                    },
-                    {
+                    }, {
                         "name": "Unload (unloaded)",
                         "actions": ["unload"]
-                    }
-                ],
-                "unloaded": [
-                    {
+                    }],
+                "unloaded": [{
                         "name": "Load (unconfigured)",
                         "actions": ["load"]
-                    }
-                ]
+                    }]
             };
             return transitions[state] || [];
         }
         function getTransitionsForHardwareComponentState(state) {
             const transitions = {
-                "active": [
-                    {
+                "active": [{
                         "name": "Deactivate (inactive)",
                         "target_state": {
                             "id": ControllerManager.State.Inactive,
                             "label": "inactive"
                         }
-                    },
-                    {
+                    }, {
                         "name": "Deactivate and Cleanup (unconfigured)",
                         "target_state": {
                             "id": ControllerManager.State.Unconfigured,
                             "label": "unconfigured"
                         }
-                    },
-                ],
-                "inactive": [
-                    {
+                    },],
+                "inactive": [{
                         "name": "Activate (active)",
                         "target_state": {
                             "id": ControllerManager.State.Active,
                             "label": "active"
                         }
-                    },
-                    {
+                    }, {
                         "name": "Cleanup (unconfigured)",
                         "target_state": {
                             "id": ControllerManager.State.Unconfigured,
                             "label": "unconfigured"
                         }
-                    },
-                ],
-                "unconfigured": [
-                    {
+                    },],
+                "unconfigured": [{
                         "name": "Configure and Activate (active)",
                         "target_state": {
                             "id": ControllerManager.State.Active,
                             "label": "active"
                         }
-                    },
-                    {
+                    }, {
                         "name": "Configure (inactive)",
                         "target_state": {
                             "id": ControllerManager.State.Inactive,
                             "label": "inactive"
                         }
-                    },
-                ]
+                    },]
             };
             return transitions[state] || [];
         }
@@ -453,8 +415,8 @@ Rectangle {
             }
             // Remove empty entries
             controllerManagers = controllerManagers.filter(function (e) {
-                return e;
-            });
+                    return e;
+                });
             controllerManagers.sort();
             d.controllerManagers = [];
             d.controllerManagers = controllerManagers;
