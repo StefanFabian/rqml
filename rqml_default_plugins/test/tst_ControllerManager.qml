@@ -44,12 +44,15 @@ Item {
     }
     Utils {
         id: helpers
+
     }
     SignalSpy {
         id: transitionSpy
+
     }
     Loader {
         id: pluginLoader
+
         function reload() {
             source = "";
             source = "../qml/ControllerManager.qml";
@@ -100,27 +103,27 @@ Item {
             Ros2.registerService("/mock_cm/list_controllers", "controller_manager_msgs/srv/ListControllers", handler);
             Ros2.registerService("/another_mock/list_controllers", "controller_manager_msgs/srv/ListControllers", handler);
             Ros2.registerService("/mock_cm/list_parameters", "rcl_interfaces/srv/ListParameters", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("rcl_interfaces/srv/ListParameters");
-                    resp.result = Ros2.createEmptyMessage("rcl_interfaces/msg/ListParametersResult");
-                    resp.result.names = ["joint_state_broadcaster.type"];
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("rcl_interfaces/srv/ListParameters");
+                resp.result = Ros2.createEmptyMessage("rcl_interfaces/msg/ListParametersResult");
+                resp.result.names = ["joint_state_broadcaster.type"];
+                return resp;
+            });
             Ros2.registerService("/mock_cm/list_hardware_components", "controller_manager_msgs/srv/ListHardwareComponents", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListHardwareComponents");
-                    var comp = Ros2.createEmptyMessage("controller_manager_msgs/msg/HardwareComponentState");
-                    comp.name = "mock_robot";
-                    comp.type = "system";
-                    comp.state = {
-                        "id": 3,
-                        "label": "active"
-                    };
-                    resp.component = [comp];
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListHardwareComponents");
+                var comp = Ros2.createEmptyMessage("controller_manager_msgs/msg/HardwareComponentState");
+                comp.name = "mock_robot";
+                comp.type = "system";
+                comp.state = {
+                    "id": 3,
+                    "label": "active"
+                };
+                resp.component = [comp];
+                return resp;
+            });
             pluginLoader.reload();
             tryVerify(function () {
-                    return pluginLoader.status === Loader.Ready;
-                });
+                return pluginLoader.status === Loader.Ready;
+            });
         }
         // Returns the menu item with the given text or null. Separators and
         // other item types without a text are skipped.
@@ -139,18 +142,18 @@ Item {
             var dialog = find("cmSettingsDialog");
             verify(dialog, "Settings dialog should be found");
             tryVerify(function () {
-                    return dialog.visible;
-                }, 2000, "Settings dialog should open");
+                return dialog.visible;
+            }, 2000, "Settings dialog should open");
             return dialog;
         }
         // Answers switch_controller with the given outcome and message.
         function registerSwitchController(ok, message) {
             Ros2.registerService("/mock_cm/switch_controller", "controller_manager_msgs/srv/SwitchController", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
-                    resp.ok = ok;
-                    resp.message = message;
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
+                resp.ok = ok;
+                resp.message = message;
+                return resp;
+            });
         }
         function test_context_defaults_not_persisted() {
             // Unset keys follow the defaults instead of pinning them in every
@@ -167,31 +170,31 @@ Item {
             // once.
             var switchRequests = [];
             Ros2.registerService("/mock_cm/switch_controller", "controller_manager_msgs/srv/SwitchController", function (req) {
-                    switchRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
-                    resp.ok = true;
-                    return resp;
-                });
+                switchRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
+                resp.ok = true;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             list.positionViewAtIndex(0, ListView.Beginning);
             var menu = null;
             tryVerify(function () {
-                    var delegateItem = list.itemAtIndex(0);
-                    menu = delegateItem ? helpers.findChild(delegateItem, "cmControllerContextMenu") : null;
-                    return menu !== null && menuItemWithText(menu, "Deactivate (inactive)") !== null;
-                }, 5000, "Controller context menu should be available");
+                var delegateItem = list.itemAtIndex(0);
+                menu = delegateItem ? helpers.findChild(delegateItem, "cmControllerContextMenu") : null;
+                return menu !== null && menuItemWithText(menu, "Deactivate (inactive)") !== null;
+            }, 5000, "Controller context menu should be available");
             menuItemWithText(menu, "Deactivate (inactive)").triggered();
             tryVerify(function () {
-                    return switchRequests.length === 1;
-                }, 2000, "First use of the menu entry must send a request");
+                return switchRequests.length === 1;
+            }, 2000, "First use of the menu entry must send a request");
             menuItemWithText(menu, "Deactivate (inactive)").triggered();
             tryVerify(function () {
-                    return switchRequests.length === 2;
-                }, 2000, "The menu entry must still work the second time");
+                return switchRequests.length === 2;
+            }, 2000, "The menu entry must still work the second time");
             compare(switchRequests[1].deactivate_controllers, ["joint_state_broadcaster"]);
         }
         function test_controller_transition_chain_reports_once() {
@@ -200,15 +203,15 @@ Item {
             // unload_controller does not return one.
             registerSwitchController(true, "Deactivated dependent controllers");
             Ros2.registerService("/mock_cm/unload_controller", "controller_manager_msgs/srv/UnloadController", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/UnloadController");
-                    resp.ok = true;
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/UnloadController");
+                resp.ok = true;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             transitionSpy.target = plugin.controllerManagerInterface;
             transitionSpy.signalName = "controllerTransitionSucceeded";
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["deactivate", "unload"]);
@@ -223,8 +226,8 @@ Item {
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             var toasts = find("cmToastManager");
             verify(toasts, "Toast manager should be found");
             compare(toasts.count, 0, "No toast before the transition");
@@ -248,8 +251,8 @@ Item {
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             var toasts = find("cmToastManager");
             verify(toasts, "Toast manager should be found");
             transitionSpy.target = plugin.controllerManagerInterface;
@@ -269,24 +272,24 @@ Item {
             // on the exact payload sent.
             var switchRequests = [];
             Ros2.registerService("/mock_cm/switch_controller", "controller_manager_msgs/srv/SwitchController", function (req) {
-                    switchRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
-                    resp.ok = true;
-                    return resp;
-                });
+                switchRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
+                resp.ok = true;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
 
             // Drive transitionController via the interface exposed as a test
             // hook - the context menu builds the same call.
             verify(plugin.controllerManagerInterface);
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["deactivate"]);
             tryVerify(function () {
-                    return switchRequests.length === 1;
-                }, 2000, "Deactivate must send one switch_controller request");
+                return switchRequests.length === 1;
+            }, 2000, "Deactivate must send one switch_controller request");
             var req = switchRequests[0];
             compare(req.deactivate_controllers, ["joint_state_broadcaster"]);
             compare(req.activate_controllers, []);
@@ -300,8 +303,8 @@ Item {
             // name and a second request should be recorded.
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["activate"]);
             tryVerify(function () {
-                    return switchRequests.length === 2;
-                }, 2000);
+                return switchRequests.length === 2;
+            }, 2000);
             compare(switchRequests[1].activate_controllers, ["joint_state_broadcaster"]);
             compare(switchRequests[1].deactivate_controllers, []);
         }
@@ -310,8 +313,8 @@ Item {
             var list = find("cmControllerList");
             verify(list !== null, "Controller list should be found");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000, "Should find at least 1 controller");
+                return list.count >= 1;
+            }, 5000, "Should find at least 1 controller");
             compare(list.model.get(0).name, "joint_state_broadcaster");
         }
         function test_hardware_components() {
@@ -319,8 +322,8 @@ Item {
             var list = find("cmHardwareList");
             verify(list !== null, "Hardware components list should be found");
             tryVerify(function () {
-                    return list.count === 1;
-                }, 5000, "Should find 1 hardware component");
+                return list.count === 1;
+            }, 5000, "Should find 1 hardware component");
             compare(list.model.get(0).name, "mock_robot");
         }
         function test_hardware_transition_activate_from_context_menu() {
@@ -338,27 +341,27 @@ Item {
         function test_hardware_transition_reports_failure() {
             // The component refuses and stays active.
             Ros2.registerService("/mock_cm/set_hardware_component_state", "controller_manager_msgs/srv/SetHardwareComponentState", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
-                    resp.ok = false;
-                    resp.state = {
-                        "id": stateActive,
-                        "label": "active"
-                    };
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
+                resp.ok = false;
+                resp.state = {
+                    "id": stateActive,
+                    "label": "active"
+                };
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmHardwareList");
             tryVerify(function () {
-                    return list.count === 1;
-                }, 5000);
+                return list.count === 1;
+            }, 5000);
             var toasts = find("cmToastManager");
             verify(toasts, "Toast manager should be found");
             transitionSpy.target = plugin.controllerManagerInterface;
             transitionSpy.signalName = "hardwareTransitionFailed";
             plugin.controllerManagerInterface.transitionHardwareComponent("mock_robot", {
-                    "id": stateInactive,
-                    "label": "inactive"
-                });
+                "id": stateInactive,
+                "label": "inactive"
+            });
             transitionSpy.wait(2000);
             compare(transitionSpy.count, 1);
             compare(transitionSpy.signalArguments[0][0], "mock_robot");
@@ -387,27 +390,27 @@ Item {
         function test_hardware_transitions() {
             var setStateRequests = [];
             Ros2.registerService("/mock_cm/set_hardware_component_state", "controller_manager_msgs/srv/SetHardwareComponentState", function (req) {
-                    setStateRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
-                    resp.ok = true;
-                    resp.state = {
-                        "id": 2,
-                        "label": "inactive"
-                    };
-                    return resp;
-                });
+                setStateRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
+                resp.ok = true;
+                resp.state = {
+                    "id": 2,
+                    "label": "inactive"
+                };
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmHardwareList");
             tryVerify(function () {
-                    return list.count === 1;
-                }, 5000);
+                return list.count === 1;
+            }, 5000);
             plugin.controllerManagerInterface.transitionHardwareComponent("mock_robot", {
-                    "id": stateInactive,
-                    "label": "inactive"
-                });
+                "id": stateInactive,
+                "label": "inactive"
+            });
             tryVerify(function () {
-                    return setStateRequests.length === 1;
-                }, 2000);
+                return setStateRequests.length === 1;
+            }, 2000);
             compare(setStateRequests[0].name, "mock_robot");
             compare(setStateRequests[0].target_state.label, "inactive");
             compare(setStateRequests[0].target_state.id, stateInactive);
@@ -416,8 +419,8 @@ Item {
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
 
             // Controller info dialog opens with the given controller.
             var controllerDialog = find("cmControllerInfoDialog");
@@ -425,24 +428,24 @@ Item {
             verify(!controllerDialog.visible, "Dialog starts hidden");
             controllerDialog.openControllerInfo(list.model.get(0));
             tryVerify(function () {
-                    return controllerDialog.visible;
-                }, 2000);
+                return controllerDialog.visible;
+            }, 2000);
             compare(controllerDialog.controller.name, "joint_state_broadcaster");
             controllerDialog.close();
             tryVerify(function () {
-                    return !controllerDialog.visible;
-                }, 2000);
+                return !controllerDialog.visible;
+            }, 2000);
             var hwList = find("cmHardwareList");
             tryVerify(function () {
-                    return hwList.count >= 1;
-                }, 5000);
+                return hwList.count >= 1;
+            }, 5000);
             var hwDialog = find("cmHardwareComponentInfoDialog");
             verify(hwDialog, "Hardware component info dialog found");
             verify(!hwDialog.visible);
             hwDialog.openHardwareComponentInfo(hwList.model.get(0));
             tryVerify(function () {
-                    return hwDialog.visible;
-                }, 2000);
+                return hwDialog.visible;
+            }, 2000);
             hwDialog.close();
         }
         function test_namespace_selection() {
@@ -451,8 +454,8 @@ Item {
 
             // Wait for both namespaces to be discovered
             tryVerify(function () {
-                    return nsCombo.count >= 2;
-                }, 5000);
+                return nsCombo.count >= 2;
+            }, 5000);
 
             // Select "/another_mock"
             var targetIndex = -1;
@@ -474,31 +477,31 @@ Item {
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             compare(list.count, 1);
 
             // Re-register with a handler returning a different set. The plugin
             // must only pick up the change after an explicit refresh.
             Ros2.registerService("/mock_cm/list_controllers", "controller_manager_msgs/srv/ListControllers", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListControllers");
-                    var c1 = Ros2.createEmptyMessage("controller_manager_msgs/msg/ControllerState");
-                    c1.name = "joint_state_broadcaster";
-                    c1.state = "active";
-                    c1.type = "joint_state_broadcaster/JointStateBroadcaster";
-                    var c2 = Ros2.createEmptyMessage("controller_manager_msgs/msg/ControllerState");
-                    c2.name = "arm_controller";
-                    c2.state = "inactive";
-                    c2.type = "joint_trajectory_controller/JointTrajectoryController";
-                    resp.controller = [c1, c2];
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListControllers");
+                var c1 = Ros2.createEmptyMessage("controller_manager_msgs/msg/ControllerState");
+                c1.name = "joint_state_broadcaster";
+                c1.state = "active";
+                c1.type = "joint_state_broadcaster/JointStateBroadcaster";
+                var c2 = Ros2.createEmptyMessage("controller_manager_msgs/msg/ControllerState");
+                c2.name = "arm_controller";
+                c2.state = "inactive";
+                c2.type = "joint_trajectory_controller/JointTrajectoryController";
+                resp.controller = [c1, c2];
+                return resp;
+            });
             var refreshBtn = find("cmRefreshButton");
             verify(refreshBtn);
             mouseClick(refreshBtn);
             tryVerify(function () {
-                    return list.count >= 2;
-                }, 5000, "Refresh should pick up the updated controller list");
+                return list.count >= 2;
+            }, 5000, "Refresh should pick up the updated controller list");
 
             // Both controllers must be present (order from the service).
             var names = [list.model.get(0).name, list.model.get(1).name];
@@ -508,16 +511,16 @@ Item {
         function test_settings_applied_to_switch_request() {
             var switchRequests = [];
             Ros2.registerService("/mock_cm/switch_controller", "controller_manager_msgs/srv/SwitchController", function (req) {
-                    switchRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
-                    resp.ok = true;
-                    return resp;
-                });
+                switchRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
+                resp.ok = true;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
 
             // Change the settings the way a user would, then check that the
             // switch_controller request actually carries them.
@@ -528,12 +531,12 @@ Item {
             find("cmSettingsTimeoutSpinBox").value = 2.5;
             dialog.close();
             tryVerify(function () {
-                    return !dialog.visible;
-                }, 2000);
+                return !dialog.visible;
+            }, 2000);
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["activate"]);
             tryVerify(function () {
-                    return switchRequests.length === 1;
-                }, 2000);
+                return switchRequests.length === 1;
+            }, 2000);
             var req = switchRequests[0];
             compare(req.strictness, strictnessForceAuto, "Selected strictness should reach the service");
             compare(req.activate_asap, true, "Activate ASAP should reach the service");
@@ -544,15 +547,15 @@ Item {
             // lifecycle services.
             var configureRequests = [];
             Ros2.registerService("/mock_cm/configure_controller", "controller_manager_msgs/srv/ConfigureController", function (req2) {
-                    configureRequests.push(req2);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ConfigureController");
-                    resp.ok = true;
-                    return resp;
-                });
+                configureRequests.push(req2);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ConfigureController");
+                resp.ok = true;
+                return resp;
+            });
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["configure"]);
             tryVerify(function () {
-                    return configureRequests.length === 1;
-                }, 2000);
+                return configureRequests.length === 1;
+            }, 2000);
             compare(configureRequests[0].name, "joint_state_broadcaster");
             compare(configureRequests[0].strictness, undefined, "ConfigureController has no strictness field");
         }
@@ -577,8 +580,8 @@ Item {
             strictnessComboBox.currentIndex = indexOfStrictness(strictnessComboBox, strictnessForceAuto);
             tryCompare(contextObj, "switch_strictness", strictnessForceAuto, 2000, "Selected strictness should be persisted");
             tryVerify(function () {
-                    return description.text !== autoDescription;
-                }, 2000, "Description should follow the selected strictness");
+                return description.text !== autoDescription;
+            }, 2000, "Description should follow the selected strictness");
             var activateAsapCheckBox = find("cmSettingsActivateAsapCheckBox");
             verify(activateAsapCheckBox, "Activate ASAP CheckBox should be found");
             verify(!activateAsapCheckBox.checked, "Activate ASAP should be off by default");
@@ -599,8 +602,8 @@ Item {
             // though user interaction has broken the initial bindings.
             dialog.close();
             tryVerify(function () {
-                    return !dialog.visible;
-                }, 2000);
+                return !dialog.visible;
+            }, 2000);
             contextObj.switch_strictness = strictnessStrict;
             contextObj.activate_asap = false;
             contextObj.switch_timeout = 1.5;
@@ -616,20 +619,20 @@ Item {
             // the real .srv definition instead.
             var switchRequests = [];
             Ros2.registerService("/mock_cm/switch_controller", "controller_manager_msgs/srv/SwitchController", function (req) {
-                    switchRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
-                    resp.ok = true;
-                    return resp;
-                });
+                switchRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SwitchController");
+                resp.ok = true;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmControllerList");
             tryVerify(function () {
-                    return list.count >= 1;
-                }, 5000);
+                return list.count >= 1;
+            }, 5000);
             plugin.controllerManagerInterface.transitionController("joint_state_broadcaster", ["activate"]);
             tryVerify(function () {
-                    return switchRequests.length === 1;
-                }, 2000);
+                return switchRequests.length === 1;
+            }, 2000);
             var template = Ros2.createEmptyServiceRequest("controller_manager_msgs/srv/SwitchController");
             verify(template, "Empty request should be created from the real service definition");
             var sent = switchRequests[0];
@@ -671,43 +674,43 @@ Item {
         // its menu, so only one transition can be triggered per plugin instance.
         function triggerHardwareMenuEntry(currentStateId, currentStateLabel, entry) {
             Ros2.registerService("/mock_cm/list_hardware_components", "controller_manager_msgs/srv/ListHardwareComponents", function (req) {
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListHardwareComponents");
-                    var comp = Ros2.createEmptyMessage("controller_manager_msgs/msg/HardwareComponentState");
-                    comp.name = "mock_robot";
-                    comp.type = "system";
-                    comp.state = {
-                        "id": currentStateId,
-                        "label": currentStateLabel
-                    };
-                    resp.component = [comp];
-                    return resp;
-                });
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/ListHardwareComponents");
+                var comp = Ros2.createEmptyMessage("controller_manager_msgs/msg/HardwareComponentState");
+                comp.name = "mock_robot";
+                comp.type = "system";
+                comp.state = {
+                    "id": currentStateId,
+                    "label": currentStateLabel
+                };
+                resp.component = [comp];
+                return resp;
+            });
             var setStateRequests = [];
             Ros2.registerService("/mock_cm/set_hardware_component_state", "controller_manager_msgs/srv/SetHardwareComponentState", function (req) {
-                    setStateRequests.push(req);
-                    var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
-                    resp.ok = true;
-                    // A successful transition reports the state that was reached.
-                    resp.state = req.target_state;
-                    return resp;
-                });
+                setStateRequests.push(req);
+                var resp = Ros2.createEmptyServiceResponse("controller_manager_msgs/srv/SetHardwareComponentState");
+                resp.ok = true;
+                // A successful transition reports the state that was reached.
+                resp.state = req.target_state;
+                return resp;
+            });
             contextObj.controller_manager_namespace = "/mock_cm";
             var list = find("cmHardwareList");
             tryVerify(function () {
-                    return list.count === 1;
-                }, 5000);
+                return list.count === 1;
+            }, 5000);
             tryCompare(list.model.get(0).state, "label", currentStateLabel, 5000, "Component should be in the state under test");
             list.positionViewAtIndex(0, ListView.Beginning);
             var menu = null;
             tryVerify(function () {
-                    var delegateItem = list.itemAtIndex(0);
-                    menu = delegateItem ? helpers.findChild(delegateItem, "cmHardwareContextMenu") : null;
-                    return menu !== null && menuItemWithText(menu, entry) !== null;
-                }, 5000, "Context menu with '" + entry + "' should be available");
+                var delegateItem = list.itemAtIndex(0);
+                menu = delegateItem ? helpers.findChild(delegateItem, "cmHardwareContextMenu") : null;
+                return menu !== null && menuItemWithText(menu, entry) !== null;
+            }, 5000, "Context menu with '" + entry + "' should be available");
             menuItemWithText(menu, entry).triggered();
             tryVerify(function () {
-                    return setStateRequests.length === 1;
-                }, 2000, "Menu item must send one set_hardware_component_state request");
+                return setStateRequests.length === 1;
+            }, 2000, "Menu item must send one set_hardware_component_state request");
             return setStateRequests[0];
         }
 
