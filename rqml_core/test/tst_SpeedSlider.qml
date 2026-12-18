@@ -8,7 +8,6 @@ Item {
 
     SpeedSlider {
         id: slider
-
         from: -5.0
         height: 400
         to: 5.0
@@ -18,13 +17,13 @@ Item {
     TestCase {
         function findDecimalFieldWith(item, minFrom, maxTo) {
             return findItemBy(item, function (c) {
-                return c && c.hasOwnProperty("decimals") && c.hasOwnProperty("from") && c.hasOwnProperty("to") && c.hasOwnProperty("value") && c.from === minFrom && c.to === maxTo;
-            });
+                    return c && c.hasOwnProperty("decimals") && c.hasOwnProperty("from") && c.hasOwnProperty("to") && c.hasOwnProperty("value") && c.from === minFrom && c.to === maxTo;
+                });
         }
         function findInnerSlider(item) {
             return findItemBy(item, function (c) {
-                return c && c.hasOwnProperty("orientation") && c.hasOwnProperty("stepSize") && c.hasOwnProperty("from") && c.hasOwnProperty("to") && c.hasOwnProperty("value") && !c.hasOwnProperty("decimals");
-            });
+                    return c && c.hasOwnProperty("orientation") && c.hasOwnProperty("stepSize") && c.hasOwnProperty("from") && c.hasOwnProperty("to") && c.hasOwnProperty("value") && !c.hasOwnProperty("decimals");
+                });
         }
 
         // Helpers to locate inner items by property signature.
@@ -130,6 +129,41 @@ Item {
             verify(valueField !== null);
             valueField.value = 2.5;
             compare(innerSlider.value, 2.5, "slider should follow valueField changes");
+        }
+        function test_uncommittedLimitEditKeepsValue() {
+            var innerSlider = findInnerSlider(slider);
+            var maxField = findDecimalFieldWith(slider, 0.1, 100.0);
+            verify(maxField !== null);
+            var toBefore = innerSlider.to;
+            slider.value = toBefore - 0.5;
+            maxField.forceActiveFocus();
+            maxField.selectAll();
+            keyClick(Qt.Key_Backspace);
+            compare(innerSlider.to, toBefore, "range should only change on commit");
+            compare(slider.value, toBefore - 0.5, "clearing the limit field must not clamp the value");
+            maxField.focus = false;
+            compare(slider.to, toBefore, "empty commit should restore the previous limit");
+        }
+        function test_valueFieldStaysSyncedAfterTyping() {
+            var innerSlider = findInnerSlider(slider);
+            var valueField = findValueField();
+            verify(innerSlider !== null);
+            verify(valueField !== null);
+            function type(str) {
+                valueField.forceActiveFocus();
+                valueField.selectAll();
+                for (var i = 0; i < str.length; ++i)
+                    keyClick(str[i]);
+                keyClick(Qt.Key_Return);
+            }
+            slider.value = 0;
+            type("1.5");
+            compare(innerSlider.value, 1.5, "typed value should move the slider");
+            innerSlider.value = -2;
+            compare(valueField.value, -2, "value field should still follow the slider after typing");
+            compare(valueField.text, "-2");
+            type("1.5");
+            compare(innerSlider.value, 1.5, "retyping the earlier value should move the slider again");
         }
 
         name: "SpeedSliderTest"
