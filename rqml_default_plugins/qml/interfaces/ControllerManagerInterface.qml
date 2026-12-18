@@ -1,17 +1,33 @@
 import QtQuick
-import QtQuick.Dialogs
 import Ros2
 import RQml.Utils
 
 Object {
     id: root
 
+    // Mirrors the constants of controller_manager_msgs/srv/SwitchController.
+    enum Strictness {
+        BestEffort = 1,
+        Strict,
+        Auto,
+        ForceAuto
+    }
+
+    property bool activateAsap: false
     property string controllerManager
     property var controllers: ListModel {
     }
     property var hardwareComponents: ListModel {
     }
     readonly property bool loading: d.loadingControllers || d.loadingHardwareComponents
+    property int strictness: ControllerManagerInterface.Strictness.Auto
+    // Seconds, zero uses the default of the controller manager.
+    property real switchTimeout: 0
+
+    signal controllerTransitionFailed(string name, string action, string message)
+    signal controllerTransitionSucceeded(string name, string action, string message)
+    signal hardwareTransitionFailed(string name, string targetLabel, string currentLabel, int currentId)
+    signal hardwareTransitionSucceeded(string name, string targetLabel)
 
     function addParameterControllers() {
         if (!root.controllerManager)
@@ -137,41 +153,8 @@ Object {
             return;
         if (!root.controllerManager)
             return;
-        const action = actions[0];
-        const serviceName = getTransitionServiceTopic(root.controllerManager, action);
-        let client = d.controllerTransitionServiceClients[serviceName];
-        if (client == null || client.name != serviceName) {
-            client = Ros2.createServiceClient(serviceName, getTransitionServiceType(action));
-            d.controllerTransitionServiceClients[serviceName] = client;
-        }
-        let request = {};
-        if (action == "activate" || action == "deactivate") {
-            request = {
-                "activate_controllers": action == "activate" ? [controllerName] : [],
-                "deactivate_controllers": action == "deactivate" ? [controllerName] : [],
-                "strictness": 3
-            };
-        } else {
-            request.name = controllerName;
-        }
-        client.sendRequestAsync(request, function (response) {
-            if (!response) {
-                Ros2.warn("ControllerManager: Failed to call service " + serviceName + ". Trying again.");
-                transitionController(controllerName, actions);
-                return;
-            }
-            if (!response.ok) {
-                errorDialog.title = "Controller Transition Error";
-                errorDialog.text = "Failed to " + action + " controller " + controllerName + ".";
-                if (response.message) {
-                    errorDialog.informativeText = "Reason: " + response.message;
-                }
-                errorDialog.open();
-                return;
-            }
-            actions.shift();
-            transitionController(controllerName, actions);
-        });
+        // Copied since the list of a context menu entry has to survive the call.
+        d.runControllerActions(controllerName, actions.slice(), []);
     }
     function transitionHardwareComponent(componentName, target_state) {
         if (!componentName || !target_state)
@@ -184,15 +167,14 @@ Object {
         };
         d.setComponentStateServiceClient.sendRequestAsync(request, function (response) {
             if (!response) {
-                Ros2.warn("ControllerManager: Failed to call service " + serviceName + ". Trying again.");
+                Ros2.warn("ControllerManager: Failed to call service " + root.controllerManager + "/set_hardware_component_state. Trying again.");
                 transitionHardwareComponent(componentName, target_state);
                 return;
             }
-            if (!response.ok) {
-                errorDialog.title = "Hardware Component Transition Error";
-                errorDialog.text = "Failed to transition hardware component " + componentName + " to " + target_state + ".";
-                errorDialog.informativeText = "Component now in state: " + response.state.label + " (" + response.state.id + ")";
-                errorDialog.open();
+            if (response.ok) {
+                root.hardwareTransitionSucceeded(componentName, target_state.label);
+            } else {
+                root.hardwareTransitionFailed(componentName, target_state.label, response.state.label, response.state.id);
             }
             root.loadHardwareComponents();
         });
@@ -218,12 +200,6 @@ Object {
         root.refresh();
     }
 
-    MessageDialog {
-        id: errorDialog
-
-        buttons: MessageDialog.Ok
-        modality: Qt.WindowModal
-    }
     QtObject {
         id: d
 
@@ -234,6 +210,54 @@ Object {
         property bool loadingHardwareComponents: false
         property var parametersServiceClient: null
         property var setComponentStateServiceClient: null
+
+        // Messages are collected because only switch_controller returns one.
+        function runControllerActions(controllerName, remainingActions, collectedMessages) {
+            const action = remainingActions[0];
+            const serviceName = root.getTransitionServiceTopic(root.controllerManager, action);
+            let client = d.controllerTransitionServiceClients[serviceName];
+            if (client == null || client.name != serviceName) {
+                client = Ros2.createServiceClient(serviceName, root.getTransitionServiceType(action));
+                d.controllerTransitionServiceClients[serviceName] = client;
+            }
+            let request = {};
+            if (action == "activate" || action == "deactivate") {
+                request = {
+                    "activate_controllers": action == "activate" ? [controllerName] : [],
+                    "deactivate_controllers": action == "deactivate" ? [controllerName] : [],
+                    "strictness": root.strictness,
+                    "activate_asap": root.activateAsap,
+                    "timeout": d.secondsToDuration(root.switchTimeout)
+                };
+            } else {
+                request.name = controllerName;
+            }
+            client.sendRequestAsync(request, function (response) {
+                if (!response) {
+                    Ros2.warn("ControllerManager: Failed to call service " + serviceName + ". Trying again.");
+                    d.runControllerActions(controllerName, remainingActions, collectedMessages);
+                    return;
+                }
+                if (!response.ok) {
+                    root.controllerTransitionFailed(controllerName, action, response.message || "");
+                    return;
+                }
+                if (response.message)
+                    collectedMessages.push(response.message);
+                remainingActions.shift();
+                if (remainingActions.length === 0) {
+                    root.controllerTransitionSucceeded(controllerName, action, collectedMessages.join("; "));
+                    return;
+                }
+                d.runControllerActions(controllerName, remainingActions, collectedMessages);
+            });
+        }
+        function secondsToDuration(seconds) {
+            return {
+                "sec": Math.floor(seconds),
+                "nanosec": Math.floor((seconds % 1) * 1e9)
+            };
+        }
     }
     Subscription {
         id: activitySub

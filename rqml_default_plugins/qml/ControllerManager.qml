@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Ros2
 import RQml.Elements
+import RQml.Fonts
 import "elements"
 import "interfaces"
 
@@ -34,7 +35,7 @@ Rectangle {
     GridLayout {
         anchors.fill: parent
         anchors.margins: 4
-        columns: 3
+        columns: 4
 
         Label {
             text: "Controller Manager"
@@ -61,10 +62,17 @@ Rectangle {
                 animate = false;
             }
         }
+        IconButton {
+            objectName: "cmSettingsButton"
+            text: IconFont.iconSettings
+            tooltipText: qsTr("Settings")
+
+            onClicked: settingsDialog.open()
+        }
         LoadingListView {
             id: controllerListView
 
-            Layout.columnSpan: 3
+            Layout.columnSpan: 4
             Layout.fillHeight: true
             Layout.fillWidth: true
             Layout.preferredHeight: 240
@@ -95,6 +103,7 @@ Rectangle {
                 Menu {
                     id: contextMenu
 
+                    objectName: "cmControllerContextMenu"
                     width: {
                         let result = 0;
                         let padding = 0;
@@ -164,7 +173,7 @@ Rectangle {
         LoadingListView {
             id: hardwareComponentsListView
 
-            Layout.columnSpan: 3
+            Layout.columnSpan: 4
             Layout.fillHeight: true
             Layout.fillWidth: true
             Layout.preferredHeight: 120
@@ -196,6 +205,7 @@ Rectangle {
                 Menu {
                     id: contextMenu
 
+                    objectName: "cmHardwareContextMenu"
                     width: {
                         let result = 0;
                         let padding = 0;
@@ -274,11 +284,49 @@ Rectangle {
 
         objectName: "cmHardwareComponentInfoDialog"
     }
+    ControllerManagerSettingsDialog {
+        id: settingsDialog
+
+        objectName: "cmSettingsDialog"
+        settings: context
+    }
+    ToastManager {
+        id: toastManager
+
+        objectName: "cmToastManager"
+        z: 100
+    }
     QtObject {
         id: d
 
+        readonly property var actionPastTense: ({
+                "activate": qsTr("Activated"),
+                "configure": qsTr("Configured"),
+                "deactivate": qsTr("Deactivated"),
+                "load": qsTr("Loaded"),
+                "unload": qsTr("Unloaded")
+            })
         property var controllerManager: ControllerManagerInterface {
+            activateAsap: context.activate_asap ?? false
             controllerManager: context.controller_manager_namespace || ""
+            strictness: context.switch_strictness ?? ControllerManagerInterface.Strictness.Auto
+            switchTimeout: context.switch_timeout ?? 0
+
+            onControllerTransitionFailed: (name, action, message) => {
+                const text = qsTr("Failed to %1 %2").arg(action).arg(name);
+                toastManager.show(message ? text + ": " + message : text, "error");
+            }
+            onControllerTransitionSucceeded: (name, action, message) => {
+                const text = qsTr("%1 %2").arg(d.actionPastTense[action]).arg(name);
+                toastManager.show(message ? text + ": " + message : text, "success");
+            }
+            onHardwareTransitionFailed: (name, targetLabel, currentLabel, currentId) => {
+                const state = currentLabel ? qsTr("%1 (%2)").arg(currentLabel).arg(currentId) : qsTr("in state %1").arg(currentId);
+                toastManager.show(qsTr("Failed to set %1 to %2, it is now %3").arg(name).arg(targetLabel).arg(state), "error");
+            }
+            onHardwareTransitionSucceeded: (name, targetLabel) => {
+                toastManager.show(qsTr("%1 is now %2").arg(name).arg(targetLabel), "success");
+            }
         }
         property var controllerManagers: []
         property var trajectoryClient: null
@@ -338,14 +386,14 @@ Rectangle {
                     {
                         "name": "Deactivate (inactive)",
                         "target_state": {
-                            "id": State.Inactive,
+                            "id": ControllerManager.State.Inactive,
                             "label": "inactive"
                         }
                     },
                     {
                         "name": "Deactivate and Cleanup (unconfigured)",
                         "target_state": {
-                            "id": State.Unconfigured,
+                            "id": ControllerManager.State.Unconfigured,
                             "label": "unconfigured"
                         }
                     },
@@ -354,14 +402,14 @@ Rectangle {
                     {
                         "name": "Activate (active)",
                         "target_state": {
-                            "id": State.Active,
+                            "id": ControllerManager.State.Active,
                             "label": "active"
                         }
                     },
                     {
                         "name": "Cleanup (unconfigured)",
                         "target_state": {
-                            "id": State.Unconfigured,
+                            "id": ControllerManager.State.Unconfigured,
                             "label": "unconfigured"
                         }
                     },
@@ -370,14 +418,14 @@ Rectangle {
                     {
                         "name": "Configure and Activate (active)",
                         "target_state": {
-                            "id": State.Active,
+                            "id": ControllerManager.State.Active,
                             "label": "active"
                         }
                     },
                     {
                         "name": "Configure (inactive)",
                         "target_state": {
-                            "id": State.Inactive,
+                            "id": ControllerManager.State.Inactive,
                             "label": "inactive"
                         }
                     },
